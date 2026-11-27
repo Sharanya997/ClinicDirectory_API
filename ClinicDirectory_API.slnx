@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ClinicDirectoryAPI.Test/ClinicDirectoryAPI.Test.csproj" Id="73cb1577-7ea9-48b3-999a-97ddfba951fb" />
+  <Project Path="ClinicDirectory_API.csproj" />
+</Solution>

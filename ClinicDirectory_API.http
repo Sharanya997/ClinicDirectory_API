@@ -1,0 +1,101 @@
+@HostAddress = https://localhost:7xxx
+@Token = PASTE_TOKEN_FROM_USER_JWTS_HERE
+
+GET {{HostAddress}}/api/v1/Clinic?page=1&pageSize=10&search=&state=&clinicType=&status=active
+
+GET {{HostAddress}}/api/v1/Clinic/1
+
+GET {{HostAddress}}/api/v1/Clinic/99999
+
+POST {{HostAddress}}/api/v1/Clinic
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "clinicCode": "CL1000",
+  "name": "Klinik Kesihatan Test",
+  "clinicType": "GP",
+  "address": "1 Jalan Test",
+  "city": "Ampang",
+  "state": "Selangor",
+  "postcode": "68000",
+  "phone": "03-9213 0103",
+  "panelSince": "2024-01-15"
+}
+
+POST {{HostAddress}}/api/v1/Clinic
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "clinicCode": "CL1001",
+  "name": "Klinik Bad",
+  "clinicType": "GP",
+  "address": "1 Jalan Test",
+  "city": "Ampang",
+  "state": "Selangor",
+  "postcode": "123",
+  "phone": "0392130103"
+}
+
+POST {{HostAddress}}/api/v1/Clinic
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "clinicCode": "CL1002",
+  "name": "Klinik Bad Phone",
+  "clinicType": "GP",
+  "address": "1 Jalan Test",
+  "city": "Ampang",
+  "state": "Selangor",
+  "postcode": "68000",
+  "phone": "abc"
+}
+
+PUT {{HostAddress}}/api/v1/Clinic/1
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "name": "Klinik Kesihatan Ampang (Updated)",
+  "clinicType": "GP",
+  "address": "1 Jalan Ampang",
+  "city": "Ampang",
+  "state": "Selangor",
+  "postcode": "68000",
+  "phone": "03-9213 0103",
+  "panelSince": "2023-01-01"
+}
+
+PATCH {{HostAddress}}/api/v1/Clinic/2/deactivate
+Authorization: Bearer {{Token}}
+
+PUT {{HostAddress}}/api/v1/Clinic/1/operating-hours
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+[
+  { "dayOfWeek": 1, "openTime": "09:00", "closeTime": "17:00", "is24Hours": false },
+  { "dayOfWeek": 2, "openTime": "09:00", "closeTime": "17:00", "is24Hours": false },
+  { "dayOfWeek": 5, "openTime": "18:00", "closeTime": "02:00", "is24Hours": false }
+]
+
+### 6b. Replace hours with two entries for the same day -> expect 400
+PUT {{HostAddress}}/api/v1/Clinic/1/operating-hours
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+[
+  { "dayOfWeek": 1, "openTime": "09:00", "closeTime": "12:00", "is24Hours": false },
+  { "dayOfWeek": 1, "openTime": "13:00", "closeTime": "17:00", "is24Hours": false }
+]
+
+### 7. Open now (no time argument: defaults to Malaysia time "now")
+GET {{HostAddress}}/api/v1/Clinic/open-now
+
+### 7b. Open at a specific time (cross-midnight test: Friday 6pm-2am, check Saturday 1am)
+GET {{HostAddress}}/api/v1/Clinic/open-now?at=2026-11-28T01:00:00
+
+### 7c. Open now, filtered by state
+GET {{HostAddress}}/api/v1/Clinic/open-now?state=Selangor

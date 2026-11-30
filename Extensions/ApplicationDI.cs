@@ -17,15 +17,19 @@ public static class ApplicationDI
     public static IServiceCollection AddApplicationServices(
         this IServiceCollection services, IConfiguration configuration)
     {
+        // --- Database: registered as Transient, following Pulse convention ---
         services.AddDbContext<ClinicDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")),
             ServiceLifetime.Transient);
 
+        // --- Repositories (Scoped) ---
         services.AddScoped<IClinicRepository, ClinicRepository>();
 
+        // --- Token service ---
         services.AddHttpContextAccessor();
         services.AddScoped<ITokenService, TokenService>();
 
+        // --- MediatR + Behaviors (order: Logging first, Validation second) ---
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
@@ -33,11 +37,14 @@ public static class ApplicationDI
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
 
+        // --- FluentValidation assembly scan ---
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
+        // --- Global exception handler ---
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 
+        // --- JWT: scheme named emas-auth ---
         var jwtKey = configuration["Jwt:Key"]
             ?? throw new InvalidOperationException("Jwt:Key is missing.");
         services.AddAuthentication()

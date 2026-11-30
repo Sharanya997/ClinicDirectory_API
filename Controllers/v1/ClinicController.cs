@@ -16,6 +16,8 @@ public class ClinicController : ControllerBase
 
     public ClinicController(IMediator mediator) => _mediator = mediator;
 
+    // ---- Reads (no auth required) ----
+
     [HttpGet]
     public async Task<IActionResult> GetClinics([FromQuery] GetClinicListQuery query)
         => ApiResponse(await _mediator.Send(query));
@@ -47,6 +49,8 @@ public class ClinicController : ControllerBase
     [Authorize(AuthenticationSchemes = "emas-auth")]
     public async Task<IActionResult> ReplaceOperatingHours(int id, [FromBody] List<OperatingHourInput> hours)
        => ApiResponse(await _mediator.Send(new ReplaceOperatingHoursCommand(id, hours)));
+
+    // ---- Shared response helper: status code comes from the envelope ----
 
     private IActionResult ApiResponse(ResultModel result)
     {

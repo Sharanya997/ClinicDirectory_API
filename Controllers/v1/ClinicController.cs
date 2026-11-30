@@ -4,7 +4,6 @@ using ClinicDirectory_API.Services.Clinic.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ClinicDirectory_API.Controllers.v1;
 
@@ -15,6 +14,8 @@ public class ClinicController : ControllerBase
     private readonly IMediator _mediator;
 
     public ClinicController(IMediator mediator) => _mediator = mediator;
+
+    // ---- Reads (no auth required) ----
 
     [HttpGet]
     public async Task<IActionResult> GetClinics([FromQuery] GetClinicListQuery query)
@@ -47,6 +48,8 @@ public class ClinicController : ControllerBase
     [Authorize(AuthenticationSchemes = "emas-auth")]
     public async Task<IActionResult> ReplaceOperatingHours(int id, [FromBody] List<OperatingHourInput> hours)
        => ApiResponse(await _mediator.Send(new ReplaceOperatingHoursCommand(id, hours)));
+
+    // ---- Shared response helper: status code comes from the envelope ----
 
     private IActionResult ApiResponse(ResultModel result)
     {

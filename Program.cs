@@ -11,7 +11,7 @@ try
     Log.Information("Starting ClinicDirectory_API");
 
     var builder = WebApplication.CreateBuilder(args);
-
+   
     // 2. Serilog from configuration
     builder.Host.UseSerilog((context, services, configuration) => configuration
         .ReadFrom.Configuration(context.Configuration)
@@ -36,8 +36,8 @@ try
     }
 
     app.UseSerilogRequestLogging();
-    app.UseHttpsRedirection();
-    app.UseAuthentication();         // must come before UseAuthorization
+    // app.UseHttpsRedirection();
+    app.UseAuthentication();        
     app.UseAuthorization();
     app.MapControllers();
 
@@ -51,3 +51,4 @@ finally
 {
     Log.CloseAndFlush();
 }
+ 

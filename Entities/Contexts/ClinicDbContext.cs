@@ -40,7 +40,7 @@ public class ClinicDbContext : DbContext
             e.Property(x => x.CloseTime).HasColumnType("time");
             e.Property(x => x.Is24Hours).HasColumnName("Is24Hours");
             e.Property(x => x.RecStatus).HasMaxLength(1).IsRequired();
-            e.HasOne<ClinicMst>().WithMany().HasForeignKey(x => x.ClinicId);
+            e.HasOne<ClinicMst>().WithMany(c => c.OperatingHours).HasForeignKey(x => x.ClinicId);
         });
     }
 }

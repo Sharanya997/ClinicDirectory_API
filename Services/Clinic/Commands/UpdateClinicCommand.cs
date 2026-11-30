@@ -53,7 +53,7 @@ internal class UpdateClinicCommandHandler
     }
 }
 
-internal class UpdateClinicCommandValidator : AbstractValidator<UpdateClinicCommand>
+public class UpdateClinicCommandValidator : AbstractValidator<UpdateClinicCommand>
 {
     private static readonly string[] AllowedTypes = { "GP", "Specialist", "Dental", "Hospital" };
 

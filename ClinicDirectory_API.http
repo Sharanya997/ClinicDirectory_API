@@ -1,14 +1,18 @@
-@HostAddress = https://localhost:7xxx
-@Token = PASTE_TOKEN_FROM_USER_JWTS_HERE
+@HostAddress = http://localhost:5138
+@Token =  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6IlZpY3R1cyIsInN1YiI6IlZpY3R1cyIsImp0aSI6ImNlZTRkZGM4IiwiYXVkIjoiQ2xpbmljRGlyZWN0b3J5IiwibmJmIjoxNzk2MzQ2MjM4LCJleHAiOjE4MDQxMjIyMzgsImlhdCI6MTc5NjM0NjIzOSwiaXNzIjoiZG90bmV0LXVzZXItand0cyJ9.Sc1nOjaS-TWLxWMwcrzastLLKkbQ9D_zxrx9ntHfXzU
 
+### 1. List clinics
 GET {{HostAddress}}/api/v1/Clinic?page=1&pageSize=10&search=&state=&clinicType=&status=active
 
+### 2. Get one clinic
 GET {{HostAddress}}/api/v1/Clinic/1
 
+### 2b. Get a missing clinic (expect 404)
 GET {{HostAddress}}/api/v1/Clinic/99999
 
+### 3. Add a clinic (expect 201)
 POST {{HostAddress}}/api/v1/Clinic
-Authorization: Bearer {{Token}}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6IlZpY3R1cyIsInN1YiI6IlZpY3R1cyIsImp0aSI6ImNlZTRkZGM4IiwiYXVkIjoiQ2xpbmljRGlyZWN0b3J5IiwibmJmIjoxNzk2MzQ2MjM4LCJleHAiOjE4MDQxMjIyMzgsImlhdCI6MTc5NjM0NjIzOSwiaXNzIjoiZG90bmV0LXVzZXItand0cyJ9.Sc1nOjaS-TWLxWMwcrzastLLKkbQ9D_zxrx9ntHfXzU
 Content-Type: application/json
 
 {
@@ -23,6 +27,7 @@ Content-Type: application/json
   "panelSince": "2024-01-15"
 }
 
+### 3b. Add with bad postcode (expect 400)
 POST {{HostAddress}}/api/v1/Clinic
 Authorization: Bearer {{Token}}
 Content-Type: application/json
@@ -38,6 +43,7 @@ Content-Type: application/json
   "phone": "0392130103"
 }
 
+### 3c. Add with bad phone (expect 400)
 POST {{HostAddress}}/api/v1/Clinic
 Authorization: Bearer {{Token}}
 Content-Type: application/json
@@ -53,6 +59,7 @@ Content-Type: application/json
   "phone": "abc"
 }
 
+### 4. Update a clinic
 PUT {{HostAddress}}/api/v1/Clinic/1
 Authorization: Bearer {{Token}}
 Content-Type: application/json
@@ -68,9 +75,11 @@ Content-Type: application/json
   "panelSince": "2023-01-01"
 }
 
+### 5. Deactivate a clinic
 PATCH {{HostAddress}}/api/v1/Clinic/2/deactivate
 Authorization: Bearer {{Token}}
 
+### 6. Replace operating hours
 PUT {{HostAddress}}/api/v1/Clinic/1/operating-hours
 Authorization: Bearer {{Token}}
 Content-Type: application/json
@@ -81,7 +90,7 @@ Content-Type: application/json
   { "dayOfWeek": 5, "openTime": "18:00", "closeTime": "02:00", "is24Hours": false }
 ]
 
-### 6b. Replace hours with two entries for the same day -> expect 400
+### 6b. Replace hours with duplicate day (expect 400)
 PUT {{HostAddress}}/api/v1/Clinic/1/operating-hours
 Authorization: Bearer {{Token}}
 Content-Type: application/json
@@ -91,10 +100,10 @@ Content-Type: application/json
   { "dayOfWeek": 1, "openTime": "13:00", "closeTime": "17:00", "is24Hours": false }
 ]
 
-### 7. Open now (no time argument: defaults to Malaysia time "now")
+### 7. Open now
 GET {{HostAddress}}/api/v1/Clinic/open-now
 
-### 7b. Open at a specific time (cross-midnight test: Friday 6pm-2am, check Saturday 1am)
+### 7b. Open at a specific time (cross-midnight test)
 GET {{HostAddress}}/api/v1/Clinic/open-now?at=2026-11-28T01:00:00
 
 ### 7c. Open now, filtered by state

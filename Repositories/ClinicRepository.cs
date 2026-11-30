@@ -115,6 +115,10 @@ public class ClinicRepository : IClinicRepository
         existing.ModifyUserId = updated.ModifyUserId;
         existing.ModifyDate = DateTime.UtcNow;
 
+        Console.WriteLine($"Clinic ID: {existing.ClinicId}");
+        Console.WriteLine($"Phone: {existing.Phone ?? "<NULL>"}");
+        Console.WriteLine($"Entity State: {_db.Entry(existing).State}");
+
         await _db.SaveChangesAsync(ct);
         return true;
     }

@@ -5,6 +5,8 @@ using ClinicDirectory_API.Services;
 using ClinicDirectory_API.Utils;
 using FluentValidation;
 using MediatR;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace ClinicDirectory_API.Services.Clinic.Commands;
 
@@ -48,9 +50,12 @@ internal class AddClinicCommandHandler
             var id = await _repo.AddClinicAsync(entity, ct);
             return new ResultModel<int> { Result = id, StatusCode = 201 };
         }
-        catch (Exception ex) when (ex.Message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase)
-                                || ex.Message.Contains("duplicate", StringComparison.OrdinalIgnoreCase))
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqlException sql
+                  && (sql.Number == 2627 || sql.Number == 2601))
         {
+            // 2627 = unique constraint violation
+            // 2601 = duplicate key in a unique index
             return new ResultModel<int>
             {
                 IsSuccess = false,
@@ -61,7 +66,7 @@ internal class AddClinicCommandHandler
     }
 }
 
-internal class AddClinicCommandValidator : AbstractValidator<AddClinicCommand>
+public class AddClinicCommandValidator : AbstractValidator<AddClinicCommand>
 {
     private static readonly string[] AllowedTypes = { "GP", "Specialist", "Dental", "Hospital" };
 

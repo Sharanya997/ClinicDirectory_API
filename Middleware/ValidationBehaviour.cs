@@ -8,7 +8,13 @@ public class ValidationBehavior<TRequest, TResponse>
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
     public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
-        => _validators = validators;
+    {
+        _validators = validators;
+
+        Console.WriteLine(
+            $"Validating {typeof(TRequest).Name}. Validators found: {_validators.Count()}"
+        );
+    }
 
     public async Task<TResponse> Handle(
         TRequest request,
